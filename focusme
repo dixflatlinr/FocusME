@@ -79,6 +79,15 @@ then
     echo "More info: https://github.com/dixflat/FocusME"
     echo ""
     echo "Usage: focusme [-n|--next] [-a|--all] [-h|--help] <windowname> [command]"
+    echo ""
+    echo "windowname  text part of the window class"
+    echo "command     launched if no matching window is found or if it is already active"
+    echo ""
+    echo "Options:"
+    echo "  -a, --all   include minimized/hidden windows in the search"
+    echo "  -n, --next  if a matching window is active, activate the next matching"
+    echo "              window instead of launching a new instance"
+    echo "  -h, --help  show this help"
     exit
 fi
 }
