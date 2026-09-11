@@ -8,6 +8,10 @@
 #- If not found it will launch the specified command.
 #- If the window is found and it's active it will launch a new one.
 
+#Options:
+#- -n|--next: cycle to the next matching window instead of launching a new one
+#- -a|--all: include minimized/hidden windows in the search
+
 #needs xdotool
 #apt install xdotool or apk add xdotool
 
@@ -39,15 +43,18 @@ function searchwindow () {
     fi
 
 
+    local vis='--onlyvisible'
+    [[ -n $ALL ]] && vis=''
+
     case $3 in
 	'first')
-	    local out=`xdotool search --onlyvisible --$2 $1 2>/dev/null | grep -m1 '[0-9]\+'`
+	    local out=`xdotool search $vis --$2 "$1" 2>/dev/null | grep -m1 '[0-9]\+'`
 	;;
 	'last')
-	    local out=`xdotool search --onlyvisible --$2 $1 2>/dev/null | tail -1`
+	    local out=`xdotool search $vis --$2 "$1" 2>/dev/null | tail -1`
 	;;
 	*)
-	    local out=`xdotool search --onlyvisible --$2 $1 2>/dev/null`
+	    local out=`xdotool search $vis --$2 "$1" 2>/dev/null`
 	;;
     esac
 
@@ -67,7 +74,7 @@ then
     echo "FocusME activates the given window by class, launch one if none found or the active window matches"
     echo "More info: https://github.com/dixflat/FocusME"
     echo ""
-    echo "Usage: focusme <windowname> [command]"
+    echo "Usage: focusme [-n|--next] [-a|--all] <windowname> [command]"
     exit
 fi
 }
@@ -75,6 +82,16 @@ fi
 ###
 ##
 #
+
+while [[ $# -gt 0 && ${1:0:1} == '-' ]]
+do
+    case $1 in
+	-n|--next) NEXT=1 ;;
+	-a|--all) ALL=1 ;;
+	*) echo "Unknown option: $1"; echo "Usage: focusme [-n|--next] [-a|--all] <windowname> [command]"; exit 1 ;;
+    esac
+    shift
+done
 
 checkparams "$#"
 checkdeps
@@ -94,12 +111,30 @@ then
 fi
 
 shopt -s nocasematch
-#Active window matches NAME or its ID, so launch a new one
+#Active window matches NAME or its ID, so launch a new one or cycle to the next match
 if [[ $WINDOWACTIVECLASS =~ "$NAME" || $WINDOWID_ACTIVE == $WINDOWID ]]
 then
-    launch "$COMMAND"
+    if [[ -n $NEXT ]]
+    then
+	#cycle to the next matching window (wrap around to the first)
+	readarray -t WINDOWLIST <<< "$(searchwindow "$1" class)"
+	NEXTID=${WINDOWLIST[0]}
+	for ((i=0; i < ${#WINDOWLIST[@]}; i++))
+	do
+	    if [[ ${WINDOWLIST[$i]} == $WINDOWID_ACTIVE ]]
+	    then
+		[[ -n ${WINDOWLIST[$((i+1))]} ]] && NEXTID=${WINDOWLIST[$((i+1))]}
+		break
+	    fi
+	done
+	[[ -n $ALL ]] && xdotool windowmap $NEXTID 2>/dev/null
+	xdotool windowactivate $NEXTID
+    else
+	launch "$COMMAND"
+    fi
 else
     #highlight a matching window
+    [[ -n $ALL ]] && xdotool windowmap $(searchwindow "$1" class last) 2>/dev/null
     xdotool windowactivate $(searchwindow "$1" class last)
 fi
 shopt -u nocasematch

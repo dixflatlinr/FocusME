@@ -16,10 +16,14 @@ It works by querying the open window classes for a string, then:
 
 ## Usage, examples
 ```
-focusme <windowname> <command_to_launch>
+focusme [-n|--next] [-a|--all] <windowname> <command_to_launch>
 
 windowname - text part of the window class
 command_to_launch - the command to launch if window not found or already active
+
+Options:
+-a, --all    include minimized/hidden windows in the search
+-n, --next   if a matching window is active, activate the next matching window instead of launching a new instance
 
 focusme terminal xfce4-terminal
 focusme firefox "firefox -P MAIN"
