@@ -2,7 +2,7 @@
 
 ###Functionality:
 
-###It works by querying the open window names/classes for a string, then:
+###It works by querying the open window classes for a string, then:
 
 #- If found it activates/focuses it.
 #- If not found it will launch the specified command.
@@ -20,7 +20,9 @@ function launch () {
     then
 	exit
     fi
-    
+
+    command -v "${1%% *}" &>/dev/null || { echo >&2 "Command not found: ${1%% *}"; exit 1; }
+
     $1 &>/dev/null &
     exit
 }
@@ -56,12 +58,13 @@ function searchwindow () {
 
 function checkdeps () {
     command -v xdotool &>/dev/null || { echo >&2 "Xdotool required! Aborting."; exit 1; }
+    command -v xprop &>/dev/null || { echo >&2 "Xprop (x11-utils) required! Aborting."; exit 1; }
 }
 
 function checkparams () {
-if [ $1 -eq 0 ]
+if [ "$1" -eq 0 ]
 then
-    echo "FocusME activates the given window by name, launch one if none found or the active window matches"
+    echo "FocusME activates the given window by class, launch one if none found or the active window matches"
     echo "More info: https://github.com/dixflat/FocusME"
     echo ""
     echo "Usage: focusme <windowname> [command]"
@@ -73,12 +76,11 @@ fi
 ##
 #
 
-checkparams $#
+checkparams "$#"
 checkdeps
 
-WINDOWID=`searchwindow $1 class first`
+WINDOWID=`searchwindow "$1" class first`
 WINDOWID_ACTIVE=`xdotool getactivewindow`
-WINDOWACTIVENAME=`xdotool getwindowname $WINDOWID_ACTIVE`
 WINDOWACTIVECLASS=`xprop -id $WINDOWID_ACTIVE WM_CLASS`
 
 NAME=$1
@@ -98,7 +100,7 @@ then
     launch "$COMMAND"
 else
     #highlight a matching window
-    xdotool windowactivate $(searchwindow $1 class last)
+    xdotool windowactivate $(searchwindow "$1" class last)
 fi
 shopt -u nocasematch
 

@@ -2,7 +2,7 @@
 Helper script to focus open Linux/X window apps or launch another instance if window is already active or not found. 
 You can forget the hordes of orphaned terminals or myriads of app windows.
 
-It works by querying the open window names/classes for a string, then:
+It works by querying the open window classes for a string, then:
 
 - If found it activates/focuses it.
 - If not found it will launch the specified command.
@@ -18,7 +18,7 @@ It works by querying the open window names/classes for a string, then:
 ```
 focusme <windowname> <command_to_launch>
 
-windowname - text part of the window name
+windowname - text part of the window class
 command_to_launch - the command to launch if window not found or already active
 
 focusme terminal xfce4-terminal
