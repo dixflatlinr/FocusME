@@ -18,15 +18,16 @@ Note: X11 only. xdotool cannot see native Wayland windows (XWayland apps still w
 
 ## Usage, examples
 ```
-focusme [-n|--next] [-a|--all] <windowname> <command_to_launch>
+focusme [-n|--next] [-a|--all] [-w|--workspace] <windowname> <command_to_launch>
 
 windowname - text part of the window class
 command_to_launch - the command to launch if window not found or already active
 
 Options:
--a, --all    include minimized/hidden windows in the search
--n, --next   if a matching window is active, activate the next matching window instead of launching a new instance
--h, --help   show this help
+-a, --all        include minimized/hidden windows in the search
+-n, --next       if a matching window is active, activate the next matching window instead of launching a new instance
+-w, --workspace  only search windows on the current workspace
+-h, --help       show this help
 
 Omit command_to_launch for focus-only mode: focus an existing window or do nothing.
 

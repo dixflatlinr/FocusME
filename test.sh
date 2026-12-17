@@ -15,6 +15,7 @@ cat > "$T/xdotool" <<'EOF'
 case $1 in
     search) printf 'SEARCH %s\n' "$*" >> "$STUB_LOG"; printf '%s' "$STUB_FOUND" ;;
     getactivewindow) printf '%s' "$STUB_ACTIVE" ;;
+    get_desktop) printf '%s' "${STUB_DESKTOP:-0}" ;;
     windowmap) printf 'MAPPED %s\n' "$2" >> "$STUB_LOG" ;;
     windowactivate) printf 'ACTIVATED %s\n' "$2" >> "$STUB_LOG" ;;
 esac
@@ -71,6 +72,11 @@ check 'c\+\+' "$(run "" 999 'x' 'c++' true)" "pattern c++ escaped"
 check 'geany\(1\)' "$(run "" 999 'x' 'geany(1)' true)" "pattern geany(1) escaped"
 check 'foo' "$(run "" 999 'x' 'foo' true)" "plain pattern unchanged"
 check "ACTIVATED 333" "$(run "$L3" 222 '"foo", "foo"' -a -n foo myapp)" "-a -n combined: map + cycle"
+check "--desktop 3" "$(STUB_DESKTOP=3 run "" 999 'x' -w foo myapp)" "-w: search restricted to current desktop"
+check "SEARCH search --desktop 3 --class foo" "$(STUB_DESKTOP=3 run "$L3" 999 'x' -a -w foo myapp)" "-a -w: desktop filter, no onlyvisible"
+check "log=[SEARCH search --onlyvisible --class foo;]" "$(run "" 999 'x' foo)" "no -w: no desktop filter"
+check "foo;SEARCH search --onlyvisible --desktop 3 --class foo;ACTIVATED 333" "$(STUB_DESKTOP=3 run "$L3" 222 '"foo", "foo"' -w -n foo myapp)" "-w -n: cycle within current desktop"
+check "-w, --workspace" "$(run "$L3" 999 'x' -h)" "-h: lists -w/--workspace"
 
 printf '%s\n' "$PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

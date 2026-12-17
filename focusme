@@ -11,6 +11,7 @@
 #Options:
 #- -n|--next: cycle to the next matching window instead of launching a new one
 #- -a|--all: include minimized/hidden windows in the search
+#- -w|--workspace: only search windows on the current workspace
 #- -h|--help: show this help
 
 #needs xdotool
@@ -47,18 +48,22 @@ function searchwindow () {
     local vis='--onlyvisible'
     [[ -n $ALL ]] && vis=''
 
+    #restrict the search to windows on the current desktop (workspace)
+    local desktop=''
+    [[ -n $WORKSPACE ]] && desktop="--desktop $(xdotool get_desktop 2>/dev/null)"
+
     #xdotool treats the pattern as a regex, escape metacharacters to match it literally
     local pattern=$(printf '%s' "$1" | sed 's/[][\.^$*+?(){}|]/\\&/g')
 
     case $3 in
 	'first')
-	    local out=`xdotool search $vis --$2 "$pattern" 2>/dev/null | grep -m1 '[0-9]\+'`
+	    local out=`xdotool search $vis $desktop --$2 "$pattern" 2>/dev/null | grep -m1 '[0-9]\+'`
 	;;
 	'last')
-	    local out=`xdotool search $vis --$2 "$pattern" 2>/dev/null | tail -1`
+	    local out=`xdotool search $vis $desktop --$2 "$pattern" 2>/dev/null | tail -1`
 	;;
 	*)
-	    local out=`xdotool search $vis --$2 "$pattern" 2>/dev/null`
+	    local out=`xdotool search $vis $desktop --$2 "$pattern" 2>/dev/null`
 	;;
     esac
 
@@ -78,16 +83,17 @@ then
     echo "FocusME activates the given window by class, launch one if none found or the active window matches"
     echo "More info: https://github.com/dixflat/FocusME"
     echo ""
-    echo "Usage: focusme [-n|--next] [-a|--all] [-h|--help] <windowname> [command]"
+    echo "Usage: focusme [-n|--next] [-a|--all] [-w|--workspace] [-h|--help] <windowname> [command]"
     echo ""
     echo "windowname  text part of the window class"
     echo "command     launched if no matching window is found or if it is already active"
     echo ""
     echo "Options:"
-    echo "  -a, --all   include minimized/hidden windows in the search"
-    echo "  -n, --next  if a matching window is active, activate the next matching"
-    echo "              window instead of launching a new instance"
-    echo "  -h, --help  show this help"
+    echo "  -a, --all        include minimized/hidden windows in the search"
+    echo "  -n, --next       if a matching window is active, activate the next matching"
+    echo "                   window instead of launching a new instance"
+    echo "  -w, --workspace  only search windows on the current workspace"
+    echo "  -h, --help       show this help"
     exit
 fi
 }
@@ -101,8 +107,9 @@ do
     case $1 in
 	-n|--next) NEXT=1 ;;
 	-a|--all) ALL=1 ;;
+	-w|--workspace) WORKSPACE=1 ;;
 	-h|--help) checkparams 0 ;;
-	*) echo "Unknown option: $1"; echo "Usage: focusme [-n|--next] [-a|--all] [-h|--help] <windowname> [command]"; exit 1 ;;
+	*) echo "Unknown option: $1"; echo "Usage: focusme [-n|--next] [-a|--all] [-w|--workspace] [-h|--help] <windowname> [command]"; exit 1 ;;
     esac
     shift
 done
